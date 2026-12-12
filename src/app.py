@@ -84,9 +84,15 @@ if uploaded_file is not None:
 
         pdf_bytes = uploaded_file.read()
 
-        document_text = extract_text_from_pdf(
-            pdf_bytes
-        )
+        try:
+            document_text = extract_text_from_pdf(
+                pdf_bytes
+            )
+        except ValueError as error:
+            st.error(
+                f"{error} It may be corrupted or not a real PDF."
+            )
+            st.stop()
 
 
     # --------------------------------------------------

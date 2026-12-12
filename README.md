@@ -1,5 +1,7 @@
 # 📚 ResearchFlow AI
 
+[![Tests](https://github.com/jahnavikulkarnii/researchflow-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/jahnavikulkarnii/researchflow-ai/actions/workflows/tests.yml)
+
 **A workspace for reading scientific papers faster:** upload a PDF, get its text, and (planned) structured summaries, questions about the paper and side-by-side comparison of two papers.
 
 > **Status: early prototype.** PDF text extraction and the Streamlit interface work. The AI model is **not connected yet**: the summary, question-answering and comparison functions currently return placeholder text that shows the planned structure.
@@ -12,7 +14,7 @@
 |---|---|---|
 | Upload a PDF and extract its text (PyMuPDF) | ✅ Working | `pdf_parser.py` |
 | Streamlit layout: upload, summary sections, "Ask the paper" box | ✅ Working | `app.py` |
-| Input checks: empty question, no paper uploaded, missing second paper | ✅ Working | `qa.py`, `summarizer.py`, `comparator.py` |
+| Input checks: empty question, no paper uploaded, missing second paper, corrupted or non-PDF file | ✅ Working | `qa.py`, `summarizer.py`, `comparator.py`, `pdf_parser.py` |
 | Structured summary (executive summary, key findings, methodology, limitations, future research) | 🟡 Placeholder output | `summarizer.py` |
 | Ask the paper (natural-language questions) | 🟡 Placeholder output | `qa.py` |
 | Compare two papers (objectives, methods, findings, limitations) | 🟡 Placeholder output | `comparator.py` |
@@ -43,16 +45,45 @@ Each feature is a separate function with a fixed output shape (for example, the 
 
 Python · Streamlit · PyMuPDF · pytest. Planned: an LLM API (`openai`, with the key read from the environment through `python-dotenv`).
 
-## Known issue
+## How to run
 
-Some files were uploaded into nested `src/src/core/...` folders by mistake, so `app.py` and the tests can't import the core modules yet. The next step is to move them into one `src/core/` package, fix the imports and get the tests running in CI.
+Requires Python 3.11 or newer.
+
+```bash
+git clone https://github.com/jahnavikulkarnii/researchflow-ai
+cd researchflow-ai
+pip install -r requirements.txt
+streamlit run src/app.py
+```
+
+## Tests
+
+```bash
+pip install pytest
+pytest
+```
+
+11 tests cover PDF extraction (multi-page text, a blank page, a corrupted file), the input checks, and the fixed output shape of the summary and comparison. GitHub Actions runs them on every push.
+
+## Project layout
+
+```text
+src/
+  app.py              Streamlit interface
+  core/
+    pdf_parser.py     PDF → text (PyMuPDF); clear error for unreadable files
+    summarizer.py     Five-section summary (placeholder until the model is connected)
+    qa.py             Ask the paper (placeholder)
+    comparator.py     Compare two papers (placeholder)
+tests/                pytest tests for every module
+pytest.ini            lets tests import modules the same way app.py does
+```
 
 ## Roadmap
 
-1. Clean up the folder structure; make the app and tests run
-2. Connect an LLM for summaries and question answering, grounded in the extracted text
-3. Add paper comparison to the interface
-4. Handle long papers by splitting them into sections
+1. Connect an LLM for summaries and question answering, grounded in the extracted text
+2. Add paper comparison to the interface
+3. Handle long papers by splitting them into sections
 
 ## License
 
